@@ -1,0 +1,66 @@
+= reload
+:description: Cross-shell environment and PATH reloader (reload / env reload) superseding Chocolatey refreshenv.
+:page-audience: Developers, shell users, and DevCentr operators
+:page-usage-context: After installing CLI tools or changing Machine/User PATH without restarting your shell or IDE
+:page-orig-author: Ryan Johnson
+:page-orig-author-github: AMDphreak
+:page-last-author: Ryan Johnson
+:page-last-author-github: AMDphreak
+:page-last-edited: 2026-12-28
+
+`reload` is FreeCLI's cross-shell environment and `PATH` reloader (providing both `reload` and `env reload`). It supersedes Chocolatey's broken `refreshenv` (which relied on removed `wmic.exe`), runs natively with zero subprocess lag, and ships in three places:
+
+* Standalone CLI (`FreeCLI/reload`, shimmed into `~/.local/bin/reload.exe`).
+* Native in-process built-in inside link:https://github.com/FreeCLI/plush[Plush Shell].
+* Bundled binary and registered `env-reload` Helper inside link:https://github.com/dev-centr/devhome[DevHome / DevCentr].
+
+== Install
+
+[source,powershell]
+----
+dub build --build=release --compiler=ldc2
+ibex shim add reload "$PWD\bin\reload.exe" --stub="$env:USERPROFILE\.local\bin\reload.exe" --force
+reload wrapper install
+----
+
+Supported wrappers: `pwsh` (`wrapper.pwsh.ps1`), `nu`, `bash`, `zsh`, `fish`, and `cmd`.
+
+== Commands
+
+[cols="1,2", options="header"]
+|===
+| Command | Purpose
+
+| `reload` | Reload Machine, User, and Volatile environment variables and `PATH` into the active shell.
+| `env reload` | Same reload through the shell wrapper (every other `env` call forwards straight to real `env`).
+| `reload --diff` | Preview added, updated, and `PATH` changes without mutating the session. Secret-named values are masked as `<redacted>`.
+| `reload --json` | Emit structured JSON diff output.
+| `reload --clean` | Also unset session-only variables not present in the OS store (never removes protected OS keys).
+| `reload --path-only` | Only inspect or update `PATH`.
+| `reload --emit=<shell>` | Print shell-native apply script (`pwsh`, `nu`, `bash`, `zsh`, `fish`, `cmd`, `json`).
+| `reload wrapper status\|install\|uninstall` | Manage per-shell wrapper snippets and profile hooks.
+| `reload status --json` | Report version, binary path, configured shells, and live drift counts.
+| `reload compat --json` | DevCentr Helper Probe Contract v1.0 Tier-2 structural probe.
+| `reload verify --json` | DevCentr Helper Probe Contract v1.0 Tier-3 behavioral self-test (spawns isolated child with stale `PATH` and sentinel variable).
+|===
+
+== Windows Registry & Truncation Recovery
+
+On Windows, `reload` reads `HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Environment`, `HKCU\Environment`, and `HKCU\Volatile Environment` directly via Win32 Unicode APIs (`RegOpenKeyExW`, `RegEnumValueW`, `ExpandEnvironmentStringsW`):
+
+* Expands `REG_EXPAND_SZ` (`%VAR%`) references in Windows precedence order with cycle protection.
+* Merges `PATH` and `PATHEXT` (`Machine` + `;` + `User`) with case-insensitive deduplication.
+* Recovers User `PATH` entries silently dropped by Windows Explorer's 2047/4094-character cliff.
+* Preserves active session-only variables (`VIRTUAL_ENV`, `SSH_AUTH_SOCK`, `BW_SESSION`, `WT_SESSION`, `PROHELP_AS_HELP`) unless `--clean` is passed.
+
+== PowerShell 7 & uutils `coreutils` Interop
+
+When uutils `coreutils` installs its `PSConsoleHostReadLine` interceptor in PowerShell 7, it rewrites bare `env` calls to `env.cmd` before PowerShell functions execute. `reload`'s wrapper (`~/.config/freecli-reload/wrapper.pwsh.ps1`) chains a lightweight ReadLine wrapper *without* modifying the `# DO NOT MODIFY -- coreutils` block:
+
+* `env reload [args...]` is rewritten back to `reload [args...]` so it mutates the live session.
+* All other `env` calls (`env`, `env --version`, `env FOO=1 cmd`) pass straight through to the real `env` binary unchanged.
+* If `PATH` is wiped or missing `~/.local/bin`, `wrapper.pwsh.ps1` falls back to `$env:USERPROFILE\.local\bin\reload.exe` and `$env:LOCALAPPDATA\Programs\DevCentr\reload.exe`.
+
+== DevCentr `helpersd` Integration
+
+`reload` registers as the `env-reload` Helper in DevCentr (`helpersd`) with shared surface tags `["devcentr", "freecli"]`, enabling both DevHome and future FreeCLI manager UIs to read one canonical store under `%LOCALAPPDATA%\DevCentr\helpers\`.

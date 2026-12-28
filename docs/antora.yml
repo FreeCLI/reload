@@ -1,0 +1,6 @@
+name: tools
+title: Tools
+version: ~
+start_page: reload:index.adoc
+nav:
+  - modules/reload/nav.adoc

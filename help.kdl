@@ -4,8 +4,9 @@ command "reload" {
     summary "Reload Machine, User, and Volatile environment variables and PATH into your current shell."
     description "Supersedes Chocolatey refreshenv on Windows (zero wmic) and supports POSIX profile reloads. Provides both reload and env reload via shell wrappers, plus DevCentr Helper Probe Contract v1.0 verbs."
     homepage "https://github.com/FreeCLI/reload"
-    docs "https://docs.freecli.org/freecli/reload/"
+    docs "https://docs.freecli.org/tools/reload/"
     issues "https://github.com/FreeCLI/reload/issues"
+    icon "assets/icon/app.svg"
     license "MIT"
     copyright "Copyright (c) 2026 FreeCLI"
 

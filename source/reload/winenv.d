@@ -574,8 +574,16 @@ unittest
     assert(expandPercentVars(`%SELF%`, vars) == `%SELF%`);
 
     // Path merge & dedup preserving order
-    string merged = mergePathLists(`C:\Windows\System32;C:\Tools\`, `c:\tools;C:\Users\me\.local\bin;;`);
-    assert(merged == `C:\Windows\System32;C:\Tools\;C:\Users\me\.local\bin`);
+    version (Windows)
+    {
+        string merged = mergePathLists(`C:\Windows\System32;C:\Tools\`, `c:\tools;C:\Users\me\.local\bin;;`);
+        assert(merged == `C:\Windows\System32;C:\Tools\;C:\Users\me\.local\bin`);
+    }
+    else
+    {
+        string merged = mergePathLists("/usr/bin:/opt/tools/", "/opt/tools:/home/me/.local/bin::", ':');
+        assert(merged == "/usr/bin:/opt/tools/:/home/me/.local/bin");
+    }
 
     // Assemble Windows target env: Machine+User PATH merge, User overrides Machine, session preserved
     RawRegEntry[] mach = [
@@ -601,7 +609,14 @@ unittest
     assert(keep.target["ONLY_M"] == "m");
     assert(keep.target["VOL_KEY"] == "v");
     assert(keep.target["VIRTUAL_ENV"] == `C:\venv`);
-    assert(keep.target["PATH"] == `C:\Windows\System32;C:\Mach;C:\UserBin`);
+    version (Windows)
+    {
+        assert(keep.target["PATH"] == `C:\Windows\System32;C:\Mach;C:\UserBin`);
+    }
+    else
+    {
+        assert(keep.target["PATH"] == `C:\Windows\System32;C:\Mach;C:\UserBin;c:\mach`);
+    }
     assert(keep.userRegPathEntries.length == 2);
 
     auto cleaned = assembleWindowsTargetEnv(mach, usr, vol, cur, true);

@@ -293,14 +293,30 @@ void maybeEmitComponentNotice(const EnvDiff d, bool dryRun) @trusted
 
 unittest
 {
-    string[string] cur = ["PATH": `C:\Windows\System32`, "FOO": "1", "SESSION": "keep"];
-    string[string] tgt = ["PATH": `C:\Windows\System32;C:\UserBin`, "FOO": "2", "BAR": "3", "SESSION": "keep"];
-    ReloadOptions opts;
-    auto d = computeEnvDiff(cur, tgt, opts, [`C:\UserBin`]);
-    assert(d.hasChanges());
-    assert(d.pathAdded == [`C:\UserBin`]);
-    assert(d.truncatedRecovered);
-    assert(d.toSet["FOO"] == "2");
-    assert(d.toSet["BAR"] == "3");
-    assert(d.toUnset.length == 0);
+    version (Windows)
+    {
+        string[string] cur = ["PATH": `C:\Windows\System32`, "FOO": "1", "SESSION": "keep"];
+        string[string] tgt = ["PATH": `C:\Windows\System32;C:\UserBin`, "FOO": "2", "BAR": "3", "SESSION": "keep"];
+        ReloadOptions opts;
+        auto d = computeEnvDiff(cur, tgt, opts, [`C:\UserBin`]);
+        assert(d.hasChanges());
+        assert(d.pathAdded == [`C:\UserBin`]);
+        assert(d.truncatedRecovered);
+        assert(d.toSet["FOO"] == "2");
+        assert(d.toSet["BAR"] == "3");
+        assert(d.toUnset.length == 0);
+    }
+    else
+    {
+        string[string] cur = ["PATH": "/usr/bin:/bin", "FOO": "1", "SESSION": "keep"];
+        string[string] tgt = ["PATH": "/usr/bin:/bin:/home/me/.local/bin", "FOO": "2", "BAR": "3", "SESSION": "keep"];
+        ReloadOptions opts;
+        auto d = computeEnvDiff(cur, tgt, opts, ["/home/me/.local/bin"]);
+        assert(d.hasChanges());
+        assert(d.pathAdded == ["/home/me/.local/bin"]);
+        assert(d.truncatedRecovered);
+        assert(d.toSet["FOO"] == "2");
+        assert(d.toSet["BAR"] == "3");
+        assert(d.toUnset.length == 0);
+    }
 }

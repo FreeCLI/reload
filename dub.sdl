@@ -12,6 +12,6 @@ importPaths "source"
 stringImportPaths "."
 mainSourceFile "source/reload/app.d"
 
-dependency "prohelp" version="~>0.8.0"
+dependency "prohelp" version="~>0.9.0"
 
 libs "advapi32" "kernel32" platform="windows"

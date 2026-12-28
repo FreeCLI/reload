@@ -1,0 +1,19 @@
+name: Notify docs hub
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    uses: antora-supplemental/.github/.github/workflows/docs-hub-source-dispatch.yml@main
+    with:
+      hubs: "FreeCLI/docs"
+    secrets:
+      DOCS_DISPATCH_TOKEN: ${{ secrets.DOCS_DISPATCH_TOKEN }}
