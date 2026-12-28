@@ -1,0 +1,10 @@
+= Changelog
+
+== 0.1.0 (2026-12-27)
+
+* Initial release of FreeCLI `reload` (`reload` and `env reload`).
+* Direct Win32 Unicode Registry reader (`HKLM\...\Environment`, `HKCU\Environment`, `HKCU\Volatile Environment`), cycle-safe `REG_EXPAND_SZ` expansion, and case-insensitive `PATH`/`PATHEXT` deduplication and truncation recovery.
+* Shell-native emitters (`json`, `pwsh`, `nu`, `bash`, `zsh`, `fish`, `cmd`) and idempotent `wrapper status|install|uninstall`.
+* PowerShell 7 `.ps1` wrapper with read-only uutils `coreutils` `PSConsoleHostReadLine` interop for `env reload`.
+* DevCentr Helper Probe Contract v1.0 support (`status`, `compat --json`, `verify --json`).
+* ProHelp `help.kdl` schema and FreeCLI CLI Output (`CO-21..26`) via `prohelp.termout`.

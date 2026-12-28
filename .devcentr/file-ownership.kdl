@@ -1,0 +1,3 @@
+file-ownership {
+    file "help.kdl" owner="freecli/reload" kind="prohelp-schema"
+}

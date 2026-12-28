@@ -1,0 +1,27 @@
+installer {
+    name "reload"
+    version "0.1.0"
+    id "org.freecli.reload"
+    publisher "FreeCLI"
+    description "Cross-shell environment and PATH reloader (reload / env reload) superseding Chocolatey refreshenv"
+    plugin "nsis"
+    app-kind "cli"
+    exe "reload.exe"
+    path-mode "shim"
+    shim-scope "user"
+    updates {
+        channel "stable"
+        repo "FreeCLI/reload"
+        feed "https://github.com/FreeCLI/reload/releases/latest/download/latest.json"
+        winget-id "FreeCLI.Reload"
+    }
+    files {
+        file "reload.exe"
+        file "LICENSE"
+        file "README.adoc"
+        file "VERSION"
+    }
+    shims {
+        shim "reload" target="reload.exe"
+    }
+}

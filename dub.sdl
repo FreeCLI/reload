@@ -1,0 +1,17 @@
+name "reload"
+description "Cross-shell environment and PATH reloader (reload / env reload) superseding Chocolatey refreshenv."
+authors "FreeCLI"
+homepage "https://github.com/FreeCLI/reload"
+license "MIT"
+copyright "Copyright (c) 2026 FreeCLI"
+targetType "executable"
+targetName "reload"
+targetPath "bin"
+sourcePaths "source"
+importPaths "source"
+stringImportPaths "."
+mainSourceFile "source/reload/app.d"
+
+dependency "prohelp" version="~>0.8.0"
+
+libs "advapi32" "kernel32" platform="windows"

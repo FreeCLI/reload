@@ -1,0 +1,84 @@
+command "reload" {
+    bare "acts"
+    title "FreeCLI Environment Reload"
+    summary "Reload Machine, User, and Volatile environment variables and PATH into your current shell."
+    description "Supersedes Chocolatey refreshenv on Windows (zero wmic) and supports POSIX profile reloads. Provides both reload and env reload via shell wrappers, plus DevCentr Helper Probe Contract v1.0 verbs."
+    homepage "https://github.com/FreeCLI/reload"
+    docs "https://docs.freecli.org/freecli/reload/"
+    issues "https://github.com/FreeCLI/reload/issues"
+    license "MIT"
+    copyright "Copyright (c) 2026 FreeCLI"
+
+    topic "examples" {
+        summary "Common commands to try first"
+        content "Run reload after installing tools or changing PATH. Use wrapper install once so reload and env reload mutate your live shell."
+        example "Install shell wrapper" "reload wrapper install"
+        example "Reload current shell" "reload"
+        example "Reload via env wrapper" "env reload"
+        example "Preview changes without mutating" "reload --diff"
+        example "Inspect JSON diff" "reload --json"
+    }
+
+    topic "commands" {
+        summary "Subcommands ordered by conceptual dependency"
+        topic "diff" {
+            summary "Preview environment changes without modifying the session"
+            content "Computes the exact added, updated, and PATH changes against the current process environment. Also available as --diff."
+            example "Human diff" "reload diff"
+            example "JSON diff" "reload --diff --json"
+        }
+        topic "status" {
+            summary "Report wrapper installation state and live drift"
+            depends-on "diff"
+            content "Shows version, resolved binary path, configured shell wrappers, and live drift counts."
+            example "JSON status" "reload status --json"
+        }
+        topic "wrapper" {
+            summary "Manage shell wrappers for reload and env reload"
+            depends-on "status"
+            content "Installs, inspects, or removes idempotent wrappers defining reload and env reload (passing all other env calls straight through). Supports pwsh (wrapper.pwsh.ps1), nu, bash, zsh, fish, and cmd."
+            example "Check status" "reload wrapper status"
+            example "Install for PowerShell" "reload wrapper install --shell=pwsh"
+            example "Install for Nushell" "reload wrapper install --shell=nu"
+            example "Uninstall" "reload wrapper uninstall --shell=pwsh"
+        }
+        topic "compat" {
+            summary "Tier-2 structural compatibility probe (DevCentr Helper Contract)"
+            depends-on "status"
+            content "Verifies OS/architecture support and Registry read access. Returns exit 0 for compatible or exit 3 for incompatible."
+            example "Run compat probe" "reload compat --json"
+        }
+        topic "verify" {
+            summary "Tier-3 behavioral self-test (DevCentr Helper Contract)"
+            depends-on "compat"
+            content "Spawns a disposable child with a stale PATH and sentinel variable to confirm full PATH recovery, session preservation, and emitter formatting."
+            example "Run verify probe" "reload verify --json"
+        }
+    }
+
+    topic "options" {
+        summary "Flags for reload"
+        content "Options may be combined with reload, diff, or --emit."
+        option "--emit=<shell>" "Emit apply script for pwsh, nu, bash, zsh, fish, cmd, cmd-file=<path>, or json."
+        option "--diff" "Preview changes without modifying the session."
+        option "--json" "Emit machine-readable JSON output."
+        option "--clean" "Also unset session-only variables not in the Registry (never removes protected OS keys)."
+        option "--path-only" "Only inspect or update PATH."
+        option "--quiet" "Suppress summary output when unchanged or after applying."
+        option "--summary-stderr" "Write the human summary line to stderr (used by eval wrappers)."
+        option "--as-env" "Run in env-wrapper mode: route 'env reload' to reload and forward all other args to external env."
+        option "--version" "Print reload version and exit."
+    }
+
+    topic "env-wrap" {
+        summary "How env reload coexists with coreutils env"
+        content "Shell wrappers intercept only 'env reload ...' and forward every other invocation straight to the real env binary (for example uutils coreutils env.exe). In PowerShell 7, wrapper.pwsh.ps1 chains a thin PSConsoleHostReadLine wrapper after coreutils without editing the coreutils profile block."
+    }
+
+    topic "shells" {
+        summary "Parent-process boundary across shells"
+        content "A child executable cannot directly modify its parent shell environment. Run reload wrapper install once per shell (PowerShell, Nushell, bash, zsh, fish, cmd), or use Plush Shell where reload and env reload are native built-ins."
+        example "PowerShell manual eval" "reload --emit=pwsh | Invoke-Expression"
+        example "Bash/Zsh manual eval" "eval \"$(reload --emit=bash --summary-stderr)\""
+    }
+}
