@@ -4,7 +4,7 @@ import prohelp.config : InterceptConfig;
 import prohelp.console : prepareConsoleOutput;
 import prohelp.intercept : interceptHelp;
 import prohelp.termout;
-import reload.diff : computeEnvDiff, diffToJson, formatHumanDiff, formatSummaryLine, maybeEmitComponentNotice;
+import reload.diff : computeEnvDiff, diffToJson, formatHumanDiff, formatSummaryLine, maybeEmitComponentNotice, paintReloadSurface;
 import reload.emit : emitShellScript, writeCmdApplyFile;
 import reload.envwrap : runAsEnv;
 import reload.model;
@@ -142,19 +142,26 @@ int runReloadAction(string[] args) @trusted
     if (opts.diffOnly)
     {
         maybeEmitComponentNotice(d, true);
-        writeln(formatHumanDiff(d, shouldColor(false), true));
+        bool color = shouldColor(false);
+        writeln(paintReloadSurface(formatHumanDiff(d, color, true), color));
         return 0;
     }
 
     maybeEmitComponentNotice(d, !opts.fromWrapper);
     if (!opts.quiet)
-        writeln(formatSummaryLine(d, shouldColor(false), !opts.fromWrapper));
+    {
+        bool color = shouldColor(false);
+        writeln(paintReloadSurface(formatSummaryLine(d, color, !opts.fromWrapper), color));
+    }
 
     if (!opts.fromWrapper && !opts.quiet)
     {
+        bool color = shouldColor(false);
         writeln();
-        writeln("Note: a standalone process cannot modify its parent shell directly.");
-        writeln("Run `reload wrapper install` once so `reload` and `env reload` update your live shell.");
+        writeln(paintReloadSurface(
+            "Note: a standalone process cannot modify its parent shell directly.\n"
+            ~ "Run `reload wrapper install` once so `reload` and `env reload` update your live shell.",
+            color));
     }
     return 0;
 }

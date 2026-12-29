@@ -7,6 +7,7 @@ command "reload" {
     docs "https://docs.freecli.org/tools/reload/"
     issues "https://github.com/FreeCLI/reload/issues"
     icon "assets/icon/app.svg"
+    background "#0B1512"
     license "MIT"
     copyright "Copyright (c) 2026 FreeCLI"
 
