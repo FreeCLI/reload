@@ -1,5 +1,11 @@
 = Changelog
 
+== 2027-01-01
+
+=== File-manager launch notice
+
+* Starting `reload` from a file manager shows a notice window with the command output.
+
 == 0.1.0 (2026-12-27)
 
 * Initial release of FreeCLI `reload` (`reload` and `env reload`).

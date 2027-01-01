@@ -14,6 +14,9 @@ import reload.wrapper : runWrapperCommand;
 import std.algorithm : canFind;
 import std.process : environment;
 import std.string : startsWith, strip, toLower;
+import dui.cli_launch : CliLaunchSpec;
+import dui.window.cli_launch_window : runCliWithLaunchWindow;
+import tgc.gcobj;
 
 enum appVersion = import("VERSION").strip;
 enum helpSchema = import("help.kdl");
@@ -167,6 +170,13 @@ int runReloadAction(string[] args) @trusted
 }
 
 int main(string[] args)
+{
+    CliLaunchSpec spec;
+    spec.toolName = "Reload";
+    return runCliWithLaunchWindow(spec, () => runReloadCli(args));
+}
+
+int runReloadCli(string[] args)
 {
     prepareConsoleOutput();
     if (args.length >= 2 && args[1] == "--as-env")
